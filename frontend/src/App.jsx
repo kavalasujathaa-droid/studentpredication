@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './index.css';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = 'https://studentpredication.onrender.com';;
 const HISTORY_STORAGE_KEY = 'student_marks_prediction_history';
 
 export default function App() {
@@ -167,7 +167,7 @@ export default function App() {
       setHealthStatus({ online: true, modelLoaded: true });
     } catch (err) {
       if (err.name === 'TypeError' || err.message.includes('fetch')) {
-        setApiError('Unable to connect to the prediction server. Please make sure the backend is running at http://127.0.0.1:8000.');
+        setApiError('Unable to connect to the prediction server. Please make sure the backend is running at https://studentpredication.onrender.com.');
         setHealthStatus({ online: false, modelLoaded: false });
       } else {
         setApiError(err.message);
