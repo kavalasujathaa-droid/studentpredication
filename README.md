@@ -1,197 +1,485 @@
-# 🚀 Student Marks Prediction — Full-Stack ML Application
+<div align="center">
 
-An end-to-end Machine Learning web application that predicts a student's final exam marks (`Performance Index`) based on academic habits and behavioral indicators. Built with **Scikit-Learn**, **FastAPI**, and **React + Vite**.
+# Student Marks Prediction
 
----
+### End-to-End Machine Learning Web Application
 
-## 📌 Project Overview & Objectives
+Predicting student academic performance using machine learning, validated REST APIs and an interactive web interface.
 
-- **Problem Type**: Supervised Continuous **Regression** (predicting a continuous numeric mark from 10.0 to 100.0).
-- **Target Audience**: B.Tech / College viva project designed for high explainability, zero data leakage, and live interactivity.
-- **Key Architecture**:
-  - **Machine Learning Pipeline**: Trained on 10,000 student records comparing 4 algorithms.
-  - **Backend API**: High-performance FastAPI server exposing validated inference endpoints.
-  - **Frontend UI**: Responsive React/Vite glassmorphism dashboard.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Render](https://img.shields.io/badge/Render-000000?style=flat-square&logo=render&logoColor=white)
 
----
+[**Live Application**](https://studentpredication-1.onrender.com/) · [Model Evaluation](#model-evaluation) · [API Reference](#api-reference) · [Installation](#installation)
 
-## 📊 Dataset & Features
-
-Sourced from the standard **Kaggle Student Performance Dataset** (10,000 student records, 0 missing values).
-
-| Feature Name | Description | Type | Valid Range / Values |
-| :--- | :--- | :--- | :--- |
-| `Hours Studied` | Daily hours spent studying | Numeric | 1.0 – 10.0 hrs/day |
-| `Previous Scores` | Score percentage achieved in previous exam | Numeric | 0.0 – 100.0% |
-| `Extracurricular Activities` | Participation in extracurricular activities | Categorical | `"Yes"` / `"No"` |
-| `Sleep Hours` | Average daily sleep hours | Numeric | 1.0 – 12.0 hrs/day |
-| `Sample Question Papers Practiced` | Count of practice question papers completed | Numeric | 0 – 50 papers |
-| **`Performance Index` (Target)** | Final predicted student marks score | Numeric (Target) | 10.0 – 100.0 Marks |
+</div>
 
 ---
 
-## ⚙️ Data Preprocessing & Pipeline
+## Project Overview
 
-1. **Data Cleaning**: Validated dtypes, verified 0 null values, and handled duplicates.
-2. **Feature Engineering & Transformation**:
-   - `ColumnTransformer` applying `StandardScaler()` to numeric features (`Hours Studied`, `Previous Scores`, `Sleep Hours`, `Sample Question Papers Practiced`).
-   - `OneHotEncoder(drop='first')` for `Extracurricular Activities` (`"Yes"` $\rightarrow$ 1, `"No"` $\rightarrow$ 0).
-3. **Data Leakage Prevention**: Encapsulated all preprocessing transformers and the regression estimator into a single scikit-learn `Pipeline`. All scaling parameters are fitted solely on `X_train`.
-4. **Reproducible Split**: 80% Train set (8,000 rows) / 20% Test set (2,000 rows) with fixed `random_state=42`.
+Student Marks Prediction is a full-stack machine learning application that estimates a student's academic performance based on study habits, previous examination scores and behavioral factors.
 
----
+The project demonstrates a complete machine learning lifecycle, from data preprocessing and exploratory analysis to model evaluation, REST API development and web deployment.
 
-## 📈 Exploratory Data Analysis (EDA) Highlights
+### Project Summary
 
-- **`Previous Scores` Correlation**: Displays a strong linear correlation ($r \approx 0.92$) with final student marks.
-- **`Hours Studied` Impact**: Strong positive correlation ($r \approx 0.37$), showing steady mark gains per additional study hour.
-- **EDA Artifacts**: Saved in `outputs/`:
-  - `student_marks_distribution.png` — Target histogram & KDE
-  - `correlation_heatmap.png` — Feature correlation matrix
-  - `hours_vs_marks.png` — Scatter trend of study hours vs marks
-  - `model_comparison.png` — Benchmark metrics comparison
-  - `actual_vs_predicted.png` — Residual fit plot
+| Parameter | Details |
+|---|---|
+| Machine Learning Type | Supervised Learning |
+| Problem Type | Regression |
+| Dataset Size | 10,000 records |
+| Input Features | 5 |
+| Models Evaluated | 4 |
+| Selected Model | Linear Regression |
+| Test R² Score | 0.9895 |
+| Test MAE | 1.5701 marks |
+| Test RMSE | 1.9727 marks |
+| Deployment | Render |
 
----
+## Live Application
 
-## 🏆 Model Benchmarking & Selection
+**Application URL:**  
+https://studentpredication-1.onrender.com/
 
-We benchmarked 4 distinct regression models on identical 80/20 train/test splits:
+The application provides an interactive interface for entering academic parameters and generating predicted marks.
 
-| Model | Train MAE | Train $R^2$ | Test MAE | Test MSE | Test RMSE | Test $R^2$ | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Linear Regression** | **1.5752** | **0.9893** | **1.5701** | **3.8915** | **1.9727** | **0.9895** | 🏆 **SELECTED WINNER** |
-| **Random Forest Regressor** | 0.7261 | 0.9976 | 1.7774 | 4.9208 | 2.2183 | 0.9868 | Slight Overfitting |
-| **KNN Regressor ($k=5$)** | 1.9123 | 0.9846 | 2.3273 | 8.3109 | 2.8829 | 0.9776 | Baseline |
-| **Decision Tree Regressor** | 2.3927 | 0.9761 | 2.4154 | 8.9940 | 2.9990 | 0.9758 | Baseline |
+> The first request may take longer if the hosted service has been inactive.
 
-### Why Linear Regression won:
-- **Highest Accuracy**: Lowest Test RMSE (**1.9727 marks**) and highest $R^2$ (**0.9895**).
-- **Zero Overfitting**: Train MAE (1.5752) matches Test MAE (1.5701) almost perfectly.
-- **Saved Pipeline**: Exported using `joblib` to `models/student_marks_model.joblib`.
+## Key Features
 
----
+- Interactive student performance prediction
+- End-to-end machine learning pipeline
+- Comparison of four regression algorithms
+- Automated data preprocessing
+- REST API with input validation
+- Interactive Swagger documentation
+- Responsive React dashboard
+- Backend availability monitoring
+- Error handling and validation feedback
+- Saved model for reusable inference
+- Exploratory data analysis visualizations
+- Automated backend test suite
 
-## 🛠️ Backend API Specifications (FastAPI)
+## Technology Stack
 
-- **Base URL**: `http://127.0.0.1:8000`
-- **Interactive Swagger Docs**: `http://127.0.0.1:8000/docs`
+| Technology | Purpose |
+|---|---|
+| Python | Machine learning and backend development |
+| Pandas | Data manipulation |
+| NumPy | Numerical processing |
+| Scikit-Learn | Model training and evaluation |
+| Matplotlib | Data visualization |
+| Joblib | Model serialization |
+| FastAPI | REST API development |
+| Pydantic | Input validation |
+| Uvicorn | ASGI application server |
+| React | Frontend development |
+| Vite | Frontend tooling |
+| CSS | Responsive interface styling |
+| Pytest | Backend testing |
+| Render | Cloud hosting |
 
-### Endpoints
+## System Architecture
 
-#### 1. `GET /health`
-- **Response**:
-  ```json
-  {
-    "status": "healthy",
-    "model_loaded": true
-  }
-  ```
-
-#### 2. `POST /predict`
-- **Request Payload**:
-  ```json
-  {
-    "hours_studied": 8.0,
-    "previous_scores": 88.0,
-    "extracurricular_activities": "Yes",
-    "sleep_hours": 7.5,
-    "sample_question_papers_practiced": 6
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "predicted_marks": 87.87,
-    "status": "success",
-    "message": "Prediction generated successfully"
-  }
-  ```
-- **Validation**: Rejects invalid ranges (e.g. negative study hours) with HTTP `422 Unprocessable Entity`.
-
----
-
-## 🖥️ Frontend Dashboard (React + Vite)
-
-- Clean glassmorphism dark theme with real-time range sliders, numeric steppers, and segmented toggles.
-- Live API integration with `http://127.0.0.1:8000/predict`.
-- Dynamic status badge checking backend availability (`/health`).
-- Error state banners for backend-offline or validation failures.
-
----
-
-## ⚡ Setup & Run Instructions
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-
-### 1. Clone & Install Backend Dependencies
-```bash
-pip install -r requirements.txt
+```mermaid
+flowchart TD
+    A[Student Inputs] --> B[React Frontend]
+    B --> C[FastAPI REST API]
+    C --> D[Pydantic Input Validation]
+    D --> E[Saved Scikit-Learn Pipeline]
+    E --> F[Feature Transformation]
+    F --> G[Linear Regression Model]
+    G --> H[Predicted Marks]
+    H --> B
 ```
 
-### 2. Train Model Pipeline & Generate EDA Artifacts
-```bash
-python train_model.py
+## Machine Learning Workflow
+
+```mermaid
+flowchart TD
+    A[Student Performance Dataset] --> B[Data Cleaning]
+    B --> C[Exploratory Data Analysis]
+    C --> D[Train-Test Split]
+    D --> E[Feature Preprocessing]
+    E --> F[Train Regression Models]
+    F --> G[Evaluate Model Performance]
+    G --> H[Select Linear Regression]
+    H --> I[Save Model Pipeline]
+    I --> J[FastAPI Integration]
+    J --> K[React Application]
+    K --> L[Cloud Deployment]
 ```
 
-### 3. Run FastAPI Backend Server
-```bash
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+## Dataset
+
+The project uses the Student Performance dataset sourced from Kaggle.
+
+The supplied dataset contains 10,000 student records with five input features and one continuous target variable.
+
+### Input Features
+
+| Feature | Description | Accepted Input |
+|---|---|---|
+| Hours Studied | Daily study duration | 1–10 hours |
+| Previous Scores | Previous examination score | 0–100 |
+| Extracurricular Activities | Participation in activities | Yes / No |
+| Sleep Hours | Average daily sleep duration | 1–12 hours |
+| Sample Question Papers Practiced | Number of practice papers | 0–50 |
+
+### Target Variable
+
+`Performance Index`
+
+A continuous numerical indicator representing academic performance.
+
+The API accepts the input ranges listed above. These ranges should not be interpreted as the observed minimum and maximum values of the training dataset.
+
+## Exploratory Data Analysis
+
+Exploratory Data Analysis was performed to understand feature distributions, relationships and their association with student performance.
+
+### Student Marks Distribution
+
+![Student Marks Distribution](outputs/student_marks_distribution.png)
+
+### Feature Correlation Analysis
+
+![Correlation Heatmap](outputs/correlation_heatmap.png)
+
+### Study Hours vs Performance
+
+![Study Hours vs Performance](outputs/hours_vs_marks.png)
+
+The supplied analysis indicates that:
+
+- Previous examination scores have a strong positive correlation with the target variable.
+- Study hours are positively associated with academic performance.
+- Correlation alone does not establish a causal relationship.
+
+## Data Preprocessing
+
+The preprocessing pipeline includes:
+
+1. Data type validation
+2. Missing value inspection
+3. Duplicate inspection
+4. Numerical feature standardization
+5. Categorical feature encoding
+6. Training and testing data separation
+
+### Feature Transformation
+
+- `StandardScaler` for numerical features.
+- `OneHotEncoder` for extracurricular activity data.
+- `ColumnTransformer` for combining feature transformations.
+- Scikit-Learn `Pipeline` for consistent preprocessing and prediction.
+
+The transformations are fitted on training data to reduce preprocessing-related data leakage.
+
+### Dataset Split
+
+| Dataset | Percentage | Records |
+|---|---:|---:|
+| Training | 80% | 8,000 |
+| Testing | 20% | 2,000 |
+
+A fixed `random_state=42` is used for reproducibility.
+
+## Model Evaluation
+
+Four regression algorithms were evaluated using the same train-test split.
+
+| Model | Train MAE | Train R² | Test MAE | Test MSE | Test RMSE | Test R² |
+|---|---:|---:|---:|---:|---:|---:|
+| **Linear Regression** | **1.5752** | **0.9893** | **1.5701** | **3.8915** | **1.9727** | **0.9895** |
+| Random Forest | 0.7261 | 0.9976 | 1.7774 | 4.9208 | 2.2183 | 0.9868 |
+| K-Nearest Neighbors | 1.9123 | 0.9846 | 2.3273 | 8.3109 | 2.8829 | 0.9776 |
+| Decision Tree | 2.3927 | 0.9761 | 2.4154 | 8.9940 | 2.9990 | 0.9758 |
+
+### Model Performance Comparison
+
+![Model Comparison](outputs/model_comparison.png)
+
+### Actual vs Predicted Marks
+
+![Actual vs Predicted](outputs/actual_vs_predicted.png)
+
+## Selected Model: Linear Regression
+
+Linear Regression was selected because it achieved the best reported performance on the evaluated test split.
+
+| Evaluation Metric | Result |
+|---|---:|
+| R² Score | 0.9895 |
+| Mean Absolute Error | 1.5701 |
+| Mean Squared Error | 3.8915 |
+| Root Mean Squared Error | 1.9727 |
+
+### Why Linear Regression?
+
+- Lowest reported test prediction error.
+- Highest reported test R² among the evaluated models.
+- Similar training and testing errors.
+- Computationally efficient inference.
+- Easy interpretation and explainability.
+- Suitable for lightweight web deployment.
+
+An R² score of 0.9895 indicates that the model explains approximately 98.95% of the target variance on the evaluated test dataset. It does not mean 98.95% prediction accuracy.
+
+The trained preprocessing and regression pipeline is serialized using Joblib.
+
+```text
+models/student_marks_model.joblib
 ```
 
-### 4. Run Automated Backend Tests
-```bash
-pytest backend/test_main.py
+## API Reference
+
+The backend is implemented using FastAPI.
+
+### Local API URLs
+
+| Resource | URL |
+|---|---|
+| Backend | http://127.0.0.1:8000 |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| Health Check | http://127.0.0.1:8000/health |
+| Prediction | http://127.0.0.1:8000/predict |
+
+### Available Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check backend and model status |
+| POST | `/predict` | Generate a student marks prediction |
+| GET | `/docs` | Interactive API documentation |
+
+### Health Check
+
+```http
+GET /health
 ```
 
-### 5. Install & Run React Frontend
-```bash
-cd frontend
-npm install
-npm run dev
+Example response:
+
+```json
+{
+  "status": "healthy",
+  "model_loaded": true
+}
 ```
-Open your browser at `http://127.0.0.1:5173` to test the application!
 
----
+### Student Performance Prediction
 
-## 📁 Project Directory Structure
-
+```http
+POST /predict
 ```
+
+Example request:
+
+```json
+{
+  "hours_studied": 8.0,
+  "previous_scores": 88.0,
+  "extracurricular_activities": "Yes",
+  "sleep_hours": 7.5,
+  "sample_question_papers_practiced": 6
+}
+```
+
+Example response:
+
+```json
+{
+  "predicted_marks": 87.87,
+  "status": "success",
+  "message": "Prediction generated successfully"
+}
+```
+
+The response shown is an illustrative example.
+
+### API Validation
+
+Input validation is handled using Pydantic schemas.
+
+Invalid input values return an HTTP `422 Unprocessable Entity` response.
+
+## Frontend Application
+
+The frontend is built using React and Vite, providing a responsive and interactive interface for model inference.
+
+### Interface Capabilities
+
+- Interactive numerical input controls
+- Range sliders and segmented toggles
+- Predicted performance display
+- Backend connectivity indicator
+- API validation feedback
+- Responsive desktop and mobile layouts
+- Dark-themed glassmorphism interface
+
+The frontend communicates with the FastAPI prediction service through HTTP requests.
+
+## Project Structure
+
+```text
 student-marks-prediction/
+│
 ├── backend/
 │   ├── __init__.py
-│   ├── main.py             # FastAPI app routes & CORS
-│   ├── model_service.py    # Singleton joblib model loader & predictor
-│   ├── schemas.py          # Pydantic input validation & response schemas
-│   └── test_main.py        # Pytest automated test suite
+│   ├── main.py
+│   ├── model_service.py
+│   ├── schemas.py
+│   └── test_main.py
+│
 ├── data/
-│   └── dataset.csv         # 10,000 row Student Performance dataset
+│   └── dataset.csv
+│
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx         # React Dashboard component
-│   │   ├── index.css       # Custom Glassmorphism CSS styles
-│   │   └── main.jsx        # React entrypoint
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
 │   └── package.json
+│
 ├── models/
-│   └── student_marks_model.joblib # Saved sklearn pipeline
+│   └── student_marks_model.joblib
+│
 ├── outputs/
 │   ├── actual_vs_predicted.png
 │   ├── correlation_heatmap.png
 │   ├── hours_vs_marks.png
 │   ├── model_comparison.png
 │   └── student_marks_distribution.png
-├── train_model.py          # End-to-end training & evaluation pipeline
-├── requirements.txt        # Python dependency manifest
-├── README.md               # Technical project documentation
-├── VIVA_NOTES.md           # High-yield Viva Q&A guide
-└── AGENTS.md               # Project guardrails & system prompt
+│
+├── train_model.py
+├── requirements.txt
+├── VIVA_NOTES.md
+├── AGENTS.md
+└── README.md
 ```
+
+## Installation
+
+### Prerequisites
+
+- Python 3.10+
+- Node.js 18+
+- npm
+- Git
+
+Download or clone this repository and open the project folder.
+
+### Step 1: Install Python Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 2: Train the Model
+
+```bash
+python train_model.py
+```
+
+This generates the trained model pipeline and evaluation artifacts.
+
+### Step 3: Start the Backend
+
+```bash
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+### Step 4: Start the Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the application:
+
+```text
+http://127.0.0.1:5173
+```
+
+## Testing
+
+The project includes automated backend tests using Pytest.
+
+```bash
+pytest backend/test_main.py -v
+```
+
+The test suite can be used to verify the health endpoint, prediction behavior and API input handling.
+
+## Deployment
+
+The application is hosted on Render.
+
+**Live Application:**  
+https://studentpredication-1.onrender.com/
+
+The deployment demonstrates integration of a trained machine learning pipeline, an API service and an interactive web frontend.
+
+## Engineering Practices
+
+- Modular backend architecture
+- Separation of frontend and backend responsibilities
+- Reproducible model training
+- Type-validated API requests
+- Consistent preprocessing during inference
+- Serialized model artifacts
+- Automated backend testing
+- Structured project documentation
+
+## Limitations
+
+- Predictions depend on the quality and representativeness of the training dataset.
+- The model assumes a predominantly linear relationship between features and academic performance.
+- Performance may vary for students outside the training data distribution.
+- The model does not account for every personal, environmental or educational factor.
+- Evaluation metrics are based on a single reported train-test split and do not guarantee future performance.
+- Predictions are estimates and should not be used as the sole basis for academic decisions.
+
+## Future Roadmap
+
+- [ ] Cross-validation and hyperparameter optimization
+- [ ] Prediction confidence intervals
+- [ ] SHAP-based model explainability
+- [ ] Historical prediction tracking
+- [ ] Downloadable prediction reports
+- [ ] Larger and more diverse datasets
+- [ ] Docker-based deployment
+- [ ] Continuous integration and model monitoring
+
+## Developer
+
+**Kolusu Poorna Sai Rahul**
+
+B.Tech | Computer Science and Engineering
+
+Artificial Intelligence & Machine Learning
+
+[GitHub Profile](https://github.com/kavalasujathaa-droid)
 
 ---
 
-## ⚠️ Honest Limitations & Scope
+<div align="center">
 
-- **Linear Assumption**: Assumes a predominantly linear relationship between student inputs and exam marks. Extreme non-linear edge cases may require polynomial feature extension.
-- **Dataset Bounds**: Optimized for students studying between 1 and 10 hours daily. Extreme inputs outside this range are clipped between 0.0 and 100.0 marks.
+**Student Marks Prediction**
+
+Machine Learning · REST API · Full-Stack Development
+
+[Live Demo](https://studentpredication-1.onrender.com/) · [Developer Profile](https://github.com/kavalasujathaa-droid)
+
+If you find this project useful, consider giving the repository a star.
+
+</div>
